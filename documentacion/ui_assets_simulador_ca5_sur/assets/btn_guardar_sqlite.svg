@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 64" width="320" height="64">
+  <defs>
+    <linearGradient id="grad_btn_guardar_sqlite" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3B82F6" />
+      <stop offset="100%" stop-color="#1D4ED8" />
+    </linearGradient>
+    <filter id="shadow_btn_guardar_sqlite" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000000" flood-opacity="0.25"/>
+    </filter>
+  </defs>
+  <rect x="2" y="2" width="316" height="60" rx="12" fill="url(#grad_btn_guardar_sqlite)" stroke="#60A5FA" stroke-width="1.5" filter="url(#shadow_btn_guardar_sqlite)"/>
+  
+        <g transform="translate(18, 14)">
+            <circle cx="18" cy="18" r="18" fill="rgba(255,255,255,0.2)"/>
+            <ellipse cx="18" cy="12" rx="9" ry="3.5" fill="#FFFFFF"/>
+            <path d="M9 12 v6 c0 1.9 4 3.5 9 3.5 s9 -1.6 9 -3.5 v-6" fill="none" stroke="#FFFFFF" stroke-width="2"/>
+            <path d="M9 18 v6 c0 1.9 4 3.5 9 3.5 s9 -1.6 9 -3.5 v-6" fill="none" stroke="#FFFFFF" stroke-width="2"/>
+        </g>
+        
+  <text x="66" y="28" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#FFFFFF">Guardar en Base de Datos</text>
+  <text x="66" y="47" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#DBEAFE">Persistencia de métricas SQLite</text>
+</svg>
