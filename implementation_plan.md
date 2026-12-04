@@ -60,13 +60,11 @@ Para asegurar que el modelo matemático y la simulación se apeguen estrictament
     - **Escenario 3 (Condiciones Adversas):** $TLL = 900\text{ veh/h}$, $TS = 1,200\text{ veh/h}$, $NC = 1\text{ carril}$ (calzada reducida), $LLU = \text{Sí}$ (castigo del 20 % en $TS \Rightarrow TS_{ef} = 960\text{ veh/h}$), $PP = 30\%$, $IN = \text{Sí}$.
   - Los valores quedan fijados como presets exactos en la aplicación, permitiendo evaluar el impacto neto de cada medida.
 
-### 2.6 Tratamiento del Número de Carriles ($NC = 3$) vs Solución Analítica
-* **Problema:** El diccionario de variables admite $NC \in [1, 3]$ carriles, pero la propuesta solo formula las expresiones analíticas cerradas para $NC = 1$ ($M/M/1$) y $NC = 2$ ($M/M/2$).
+### 2.6 Alcance del Número de Carriles ($NC \in \{1, 2\}$)
+* **Decisión:** Solo se simulan los carriles del sentido sur→capital (el evaluado, desde el km 5 El Tizatillo): el carril existente ($NC = 1$, $M/M/1$) y el carril reversible ($NC = 2$, $M/M/2$). El tercer carril solo está disponible físicamente en el puente y no puede simularse porque todo el trayecto sigue en obras, por lo que se descarta $NC = 3$.
 * **Solución Técnica:**
-  - El motor estocástico SimPy soporta $NC = 3$ de manera nativa mediante servidores en paralelo (`simpy.Resource(capacity=3)`).
-  - En la interfaz de usuario, la pestaña de **Verificación Analítica Teórica** evaluará y comparará contra las fórmulas teóricas exclusivamente cuando $NC = 1$ o $NC = 2$.
-  - Si el usuario selecciona $NC = 3$, el panel analítico mostrará una nota informativa transparente:  
-    > *"Para NC = 3 carriles, los indicadores se obtienen exclusivamente mediante la simulación estocástica de eventos discretos (DES), dado que las referencias analíticas teóricas de la propuesta (§4) están delimitadas para regímenes M/M/1 y M/M/2"*.
+  - $NC$ queda acotado a $[1, 2]$ en el motor, el slider del formulario y el DTO, de modo que siempre existe referencia analítica de Kendall para validar.
+  - El carril en sentido capital→sur se dibuja únicamente como parte visual de la escena; no interviene en el cálculo ni en las colas.
 
 ---
 
@@ -237,7 +235,7 @@ simula_colas_trafico_carretera_sur/
 
 ### Fase 2 — API REST, Validación DTO y Persistencia SQLite (`feature/api-sqlite`)
 - #### [NEW] `backend/app/models/dtos.py`: Esquemas Pydantic con validación de rangos estrictos (§5):
-  - $TLL \in [600, 2400]$, $TS \in [1000, 1600]$, $NC \in [1, 3]$, $T_{RET} \in [0, 30]$, $PB \in [0, 30]$, $PP \in [0, 40]$, $TV \in [30, 120]$.
+  - $TLL \in [600, 2400]$, $TS \in [1000, 1600]$, $NC \in [1, 2]$, $T_{RET} \in [0, 30]$, $PB \in [0, 30]$, $PP \in [0, 40]$, $TV \in [30, 120]$.
 - #### [NEW] `backend/app/repositories/corrida_repository.py`: Clase de acceso a SQLite (`simulador.db`) para guardar corrida, listar historial, consultar por ID y borrar registros.
 - #### [NEW] `backend/app/api/rutas.py` y `backend/main.py`: Endpoints REST documentados en OpenAPI/Swagger (`/docs`) con soporte de CORS para `localhost:3000`.
 - **Criterio de Aceptación:** Pruebas de integración con `httpx`/`pytest` verificando que los endpoints responden con códigos 200 y validaciones 422 legibles.

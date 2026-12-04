@@ -29,9 +29,13 @@
   const RANGOS = {
     TLL:  { min: 600,  max: 2400, step: 10, unidad: 'veh/h', nombre: 'Tasa de llegada promedio de vehículos' },
     TS:   { min: 1000, max: 1600, step: 10, unidad: 'veh/h', nombre: 'Tasa nominal de servicio por carril' },
-    NC:   { min: 1,    max: 3,    step: 1,  unidad: 'carriles', nombre: 'Número de carriles habilitados en el sentido evaluado' },
+    // Máximo 2: el carril existente + el reversible. El tercer carril solo existe en el puente
+    // y no se puede simular (obras en todo el trayecto); el sentido capital→sur es solo decorativo.
+    NC:   { min: 1,    max: 2,    step: 1,  unidad: 'carriles', nombre: 'Número de carriles habilitados en el sentido evaluado (existente + reversible)' },
     TRET: { min: 0,    max: 30,   step: 1,  unidad: 'min', nombre: 'Tiempo de retención obligatoria por obras viales' },
-    PB:   { min: 0,    max: 30,   step: 1,  unidad: '%', nombre: 'Proporción de autobuses urbanos e interurbanos' },
+    // Mejora 2.1: ventana de paso libre entre retenciones (ciclo [TRET cierre, TPASO paso]).
+    TPASO: { min: 5,   max: 60,   step: 5,  unidad: 'min', nombre: 'Tiempo de paso libre entre retenciones de obra' },
+    PB:  { min: 0,    max: 30,   step: 1,  unidad: '%', nombre: 'Proporción de autobuses urbanos e interurbanos' },
     PP:   { min: 0,    max: 40,   step: 1,  unidad: '%', nombre: 'Proporción de vehículos pesados y camiones de carga' },
     TV:   { min: 30,   max: 120,  step: 5,  unidad: 's', nombre: 'Tiempo de verde asignado en intersecciones' },
   };
@@ -44,23 +48,36 @@
 
   /** Valores de referencia de los ejemplos de validación (§4). */
   const VALORES_REFERENCIA = Object.freeze({
-    TLL: 900, TS: 1200, NC: 1, TRET: 20, PB: 0, PP: 0, TV: 60,
+    TLL: 900, TS: 1200, NC: 1, TRET: 20, TPASO: 20, PB: 0, PP: 0, TV: 60,
     IN: false, LLU: false, estrategia: 'normal', franja: 'pico', semilla: 2026,
   });
 
   /**
-   * Datos que la Propuesta NO cuantifica. Se exponen como parámetros
-   * editables ("pendientes de calibración con aforo de campo", §6.1).
-   * Los dos primeros sí están acotados por la Propuesta.
+   * Datos que la Propuesta NO cuantificaba y que el equipo fijó como
+   * parámetros de calibración editables (§6.1, aforo de campo pendiente).
+   * La periodicidad de las retenciones ya NO vive aquí: ahora es la variable
+   * de entrada TPASO (ver RANGOS), parte del ciclo [TRET cierre, TPASO paso].
    */
   const SUPUESTOS = Object.freeze({
     factorPesado: 2.5,        // §3.2 "hasta 2.5 veces el tiempo de paso"
     reduccionLluvia: 20,      // §3.2 15 % – 25 %; Escenario 3 usa 20 %
-    intervaloPasoMin: 20,     // PENDIENTE: periodicidad entre retenciones
-    microbloqueoBusS: 20,     // PENDIENTE: duración media del microbloqueo
-    probIncidenteHora: 0.30,  // PENDIENTE: probabilidad p de incidente
-    despejeIncidenteMin: 15,  // PENDIENTE: tiempo medio de despeje
+    microbloqueoBusS: 20,     // Mejora 2.3: media exponencial del microbloqueo de bus (s)
+    probIncidenteHora: 0.30,  // Mejora 2.4: probabilidad p de incidente en hora pico
+    despejeIncidenteMin: 15,  // Mejora 2.4: media exponencial del tiempo de despeje (min)
   });
+
+  /**
+   * Mejora 2.2 — Efecto del tiempo de verde TV (30 a 120 s).
+   * Método DESACOPLADO: TV se captura en la UI y se registra en cada corrida,
+   * pero por ahora NO modifica TS, para preservar las fórmulas de Kendall de
+   * la propuesta aprobada (§4). Cuando el equipo defina una fórmula de ciclo
+   * semafórico, basta con implementarla aquí; el resto del motor no cambia.
+   * @param {number} TS tasa de servicio (veh/h) @param {number} TV verde (s)
+   * @returns {number} TS sin alteración (identidad) en esta etapa
+   */
+  function aplicarFactorSemaforico(TS, TV) { // eslint-disable-line no-unused-vars
+    return TS;
+  }
 
   /* --------------------- Solución analítica (§3.1, §4) ------------------- */
   /**
@@ -185,7 +202,6 @@
     const s = Object.assign({}, SUPUESTOS, p && p.supuestos ? p.supuestos : {});
     s.factorPesado = clamp(Number(s.factorPesado), 1, 2.5);
     s.reduccionLluvia = clamp(Number(s.reduccionLluvia), 15, 25);
-    s.intervaloPasoMin = clamp(Number(s.intervaloPasoMin), 1, 120);
     s.microbloqueoBusS = clamp(Number(s.microbloqueoBusS), 0, 300);
     s.probIncidenteHora = clamp(Number(s.probIncidenteHora), 0, 1);
     s.despejeIncidenteMin = clamp(Number(s.despejeIncidenteMin), 1, 120);
@@ -214,7 +230,8 @@
       this.siguienteId = 1;
       this.NC = this.estrategia.carriles(this);
       this.reduccionLLU = this.p.LLU ? this.sup.reduccionLluvia / 100 : 0;
-      this.TSef = this.p.TS * (1 - this.reduccionLLU); // LLU contrae TS
+      // LLU contrae TS; TV pasa por el método desacoplado (hoy no altera TS).
+      this.TSef = aplicarFactorSemaforico(this.p.TS * (1 - this.reduccionLLU), this.p.TV);
       this.TRET = this.estrategia.usaRetencion ? this.p.TRET : 0;
 
       this.carriles = [0, 1, 2].map((i) => ({
@@ -236,9 +253,10 @@
       // Programación inicial
       this.eventos.push(exponencial(this.rng, 3600 / this.p.TLL), 'llegada');
       if (this.TRET > 0) {
-        const t0 = this.sup.intervaloPasoMin * 60;
-        this.eventos.push(t0, 'ret_inicio');
-        this.proximoCambioRetencion = t0;
+        // Mejora 2.1: ciclo simétrico [TRET cierre, TPASO paso libre].
+        // La corrida abre con el cierre (TS = 0) y alterna hasta el fin de la franja.
+        this.eventos.push(0, 'ret_inicio');
+        this.proximoCambioRetencion = 0;
       }
       if (this.p.IN) {
         // IN: en cada hora simulada ocurre un incidente con probabilidad p
@@ -366,7 +384,7 @@
           this.retenido = false;
           const w = this.ventanasRetencion[this.ventanasRetencion.length - 1];
           if (w) w.fin = this.RE;
-          const prox = this.RE + this.sup.intervaloPasoMin * 60;
+          const prox = this.RE + this.p.TPASO * 60; // ventana de paso libre
           this.eventos.push(prox, 'ret_inicio');
           this.proximoCambioRetencion = prox;
           this._emitir('ret_fin', null);
@@ -470,12 +488,14 @@
   }
 
   /* --------------------------- Escenarios (§6.2) ------------------------- */
-  const base = { TLL: 900, TS: 1200, PB: 0, PP: 0, TV: 60, IN: false, LLU: false, franja: 'pico', semilla: 2026 };
+  // Mejora 2.5: los tres escenarios comparten la misma demanda base
+  // (TLL = 900 veh/h, TS = 1,200 veh/h) para que sean comparables.
+  const base = { TLL: 900, TS: 1200, TPASO: 20, PB: 0, PP: 0, TV: 60, IN: false, LLU: false, franja: 'pico', semilla: 2026 };
   const ESCENARIOS = [
     {
       id: 1, color: '#EF4444', corto: 'Esc. 1 · Obra',
       nombre: 'Escenario 1 · Situación actual en obra con retenciones',
-      descripcion: 'Línea base crítica: NC = 1 carril útil hacia la capital en hora pico, retenciones periódicas TRET = 20 min con TS = 0.',
+      descripcion: 'Línea base crítica: NC = 1 carril útil hacia la capital en hora pico, ciclo de retenciones TRET = 20 min (TS = 0) y TPASO = 20 min de paso libre.',
       params: Object.assign({}, base, { NC: 1, TRET: 20, estrategia: 'retencion' }),
     },
     {
@@ -502,6 +522,6 @@
   global.SimModelo = {
     T_LIBRE_S, LONGITUD_TRAMO_KM, VELOCIDAD_LIBRE_KMH,
     RANGOS, FRANJAS, VALORES_REFERENCIA, SUPUESTOS, ESTRATEGIAS, ESCENARIOS, VALIDACION,
-    analitico, Simulacion, ejecutarReplicas, estadistica, normalizar, crearRNG,
+    analitico, aplicarFactorSemaforico, Simulacion, ejecutarReplicas, estadistica, normalizar, crearRNG,
   };
 })(window);

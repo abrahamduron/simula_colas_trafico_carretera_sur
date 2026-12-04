@@ -189,8 +189,11 @@
               <span class="form-label">Carriles Habilitados <code class="form-sigla">NC</code></span>
               <span class="form-val-display" id="valNC">1 carriles</span>
             </div>
-            <input type="range" id="inputNC" class="input-slider" min="1" max="3" step="1" value="1">
-            <div class="form-range-limits"><span>1 (M/M/1)</span><span>2 (M/M/2 Reversible)</span><span>3 carriles</span></div>
+            <input type="range" id="inputNC" class="input-slider" min="1" max="2" step="1" value="1">
+            <div class="form-range-limits"><span>1 (M/M/1 · carril existente)</span><span>2 (M/M/2 · + reversible)</span></div>
+            <div style="margin-top: 6px; font-size: 10.5px; color: #93c5fd; line-height: 1.4;">
+              ℹ️ Solo se simula el sentido sur→capital (carril existente + reversible). El carril en sentido capital→sur es decorativo y no interviene en el cálculo.
+            </div>
           </div>
 
           <!-- SLIDER: TRET -->
@@ -201,6 +204,16 @@
             </div>
             <input type="range" id="inputTRET" class="input-slider" min="0" max="30" step="1" value="20">
             <div class="form-range-limits"><span>0 min</span><span>Nominal: 20 min</span><span>30 min</span></div>
+          </div>
+
+          <!-- SLIDER: TPASO (ventana de paso libre del ciclo de retenciones) -->
+          <div class="form-group">
+            <div class="form-label-row">
+              <span class="form-label">Paso Libre entre Retenciones <code class="form-sigla">TPASO</code></span>
+              <span class="form-val-display" id="valTPASO">20 min</span>
+            </div>
+            <input type="range" id="inputTPASO" class="input-slider" min="5" max="60" step="5" value="20">
+            <div class="form-range-limits"><span>5 min</span><span>Ciclo [TRET cierre, TPASO paso]</span><span>60 min</span></div>
           </div>
 
           <!-- SLIDERS: PB Y PP (TIPOLOGÍA VEHICULAR) -->
@@ -229,7 +242,7 @@
               <span class="form-val-display" id="valTV">60 s</span>
             </div>
             <input type="range" id="inputTV" class="input-slider" min="30" max="120" step="5" value="60">
-            <div class="form-range-limits"><span>30 s</span><span>Semáforos / Cruces</span><span>120 s</span></div>
+            <div class="form-range-limits"><span>30 s</span><span>Se registra; no altera TS</span><span>120 s</span></div>
           </div>
 
           <!-- SWITCHES: INCIDENTES (IN) Y LLUVIA (LLU) -->
@@ -709,6 +722,9 @@
             </tbody>
           </table>
         </div>
+
+        <!-- Verificación del escenario configurado actualmente en el simulador -->
+        <div id="panelAnaliticoActual" style="margin-top: 20px; padding: 14px 16px; background: rgba(56,189,248,0.08); border: 1px solid rgba(56,189,248,0.35); border-radius: var(--radius-md); font-size: 12px; color: var(--text-muted); line-height: 1.6;"></div>
 
         <div style="margin-top: 24px; padding: 16px; background: rgba(0,0,0,0.25); border-radius: var(--radius-md); font-size: 12px; color: var(--text-muted); line-height: 1.6;">
           <h4 style="color: #fff; font-size: 13px; margin-bottom: 6px;">📐 Fórmulas Teóricas Verificadas:</h4>

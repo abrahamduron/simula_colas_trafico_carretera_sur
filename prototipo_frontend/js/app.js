@@ -83,6 +83,8 @@
       this.dom.inputTS = document.getElementById('inputTS');
       this.dom.inputNC = document.getElementById('inputNC');
       this.dom.inputTRET = document.getElementById('inputTRET');
+      this.dom.inputTPASO = document.getElementById('inputTPASO');
+      this.dom.panelAnaliticoActual = document.getElementById('panelAnaliticoActual');
       this.dom.inputPB = document.getElementById('inputPB');
       this.dom.inputPP = document.getElementById('inputPP');
       this.dom.inputTV = document.getElementById('inputTV');
@@ -95,6 +97,7 @@
       this.dom.valTS = document.getElementById('valTS');
       this.dom.valNC = document.getElementById('valNC');
       this.dom.valTRET = document.getElementById('valTRET');
+      this.dom.valTPASO = document.getElementById('valTPASO');
       this.dom.valPB = document.getElementById('valPB');
       this.dom.valPP = document.getElementById('valPP');
       this.dom.valTV = document.getElementById('valTV');
@@ -127,6 +130,9 @@
       if (target) {
         target.classList.add('activo');
         window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      if (tabId === 'tabAnalitica') {
+        this.actualizarNotaNC();
       }
       if (tabId === 'tabComparador') {
         this.ejecutarComparativaEscenarios();
@@ -161,6 +167,7 @@
         { el: this.dom.inputTS, val: this.dom.valTS, prop: 'TS', unit: ' veh/h' },
         { el: this.dom.inputNC, val: this.dom.valNC, prop: 'NC', unit: ' carriles' },
         { el: this.dom.inputTRET, val: this.dom.valTRET, prop: 'TRET', unit: ' min' },
+        { el: this.dom.inputTPASO, val: this.dom.valTPASO, prop: 'TPASO', unit: ' min' },
         { el: this.dom.inputPB, val: this.dom.valPB, prop: 'PB', unit: ' %' },
         { el: this.dom.inputPP, val: this.dom.valPP, prop: 'PP', unit: ' %' },
         { el: this.dom.inputTV, val: this.dom.valTV, prop: 'TV', unit: ' s' }
@@ -170,6 +177,7 @@
         item.el.addEventListener('input', function () {
           item.val.textContent = this.value + item.unit;
           self.parametros[item.prop] = parseFloat(this.value);
+          self.actualizarNotaNC();
           self.verificarEstabilidadVial();
           self.actualizarEscenaAnimador();
         });
@@ -208,6 +216,7 @@
           self.parametros.NC = 2;
           self.dom.inputNC.value = 2;
           self.dom.valNC.textContent = '2 carriles';
+          self.actualizarNotaNC();
           self.dom.btnReversible.classList.add('active-strategy');
           self.dom.btnRetencion.classList.remove('active-strategy');
         }
@@ -229,6 +238,10 @@
           self.parametros.TRET = 20;
           self.dom.inputTRET.value = 20;
           self.dom.valTRET.textContent = '20 min';
+          self.parametros.TPASO = 20;
+          self.dom.inputTPASO.value = 20;
+          self.dom.valTPASO.textContent = '20 min';
+          self.actualizarNotaNC();
           self.dom.btnRetencion.classList.add('active-strategy');
           self.dom.btnReversible.classList.remove('active-strategy');
         }
@@ -316,6 +329,9 @@
       this.dom.inputTRET.value = this.parametros.TRET;
       this.dom.valTRET.textContent = this.parametros.TRET + ' min';
 
+      this.dom.inputTPASO.value = this.parametros.TPASO;
+      this.dom.valTPASO.textContent = this.parametros.TPASO + ' min';
+
       this.dom.inputPB.value = this.parametros.PB;
       this.dom.valPB.textContent = this.parametros.PB + ' %';
 
@@ -332,6 +348,7 @@
       this.dom.btnReversible.classList.remove('active-strategy');
       this.dom.btnRetencion.classList.remove('active-strategy');
 
+      this.actualizarNotaNC();
       this.verificarEstabilidadVial();
       this.actualizarEscenaAnimador();
 
@@ -353,6 +370,8 @@
       this.dom.valNC.textContent = this.parametros.NC + ' carriles';
       this.dom.inputTRET.value = this.parametros.TRET;
       this.dom.valTRET.textContent = this.parametros.TRET + ' min';
+      this.dom.inputTPASO.value = this.parametros.TPASO;
+      this.dom.valTPASO.textContent = this.parametros.TPASO + ' min';
       this.dom.inputPB.value = this.parametros.PB;
       this.dom.valPB.textContent = this.parametros.PB + ' %';
       this.dom.inputPP.value = this.parametros.PP;
@@ -373,6 +392,7 @@
         this.dom.btnRetencion.classList.remove('active-strategy');
       }
 
+      this.actualizarNotaNC();
       this.verificarEstabilidadVial();
       this.actualizarEscenaAnimador();
 
@@ -386,14 +406,40 @@
       const p = this.parametros;
       const reduccion = p.LLU ? 0.20 : 0;
       const TSef = p.TS * (1 - reduccion);
-      const UT = p.TLL / (p.NC * TSef);
+      // Con retenciones, la capacidad media se reduce por el ciclo [TRET cierre, TPASO paso]
+      const conCiclo = p.estrategia === 'retencion' && p.TRET > 0;
+      const factorCiclo = conCiclo ? p.TPASO / (p.TRET + p.TPASO) : 1;
+      const UT = p.TLL / (p.NC * TSef * factorCiclo);
 
       if (UT >= 1.0) {
         this.dom.alertEstabilidad.style.display = 'block';
-        this.dom.alertEstabilidad.innerHTML = `⚠️ <strong>Régimen inestable (UT = ${(UT * 100).toFixed(1)}% ≥ 100%):</strong> La tasa de llegada supera la capacidad de despacho. Se formará una cola continua creciente.`;
+        const nota = conCiclo ? ' (considera el ciclo de retenciones: capacidad media × ' + factorCiclo.toFixed(2) + ')' : '';
+        this.dom.alertEstabilidad.innerHTML = `⚠️ <strong>Régimen inestable (UT = ${(UT * 100).toFixed(1)}% ≥ 100%):</strong> La tasa de llegada supera la capacidad de despacho${nota}. Se formará una cola continua creciente.`;
       } else {
         this.dom.alertEstabilidad.style.display = 'none';
       }
+    },
+
+    /**
+     * Panel de verificación analítica de la configuración actual.
+     * El modelo admite NC = 1 (M/M/1, carril existente) o NC = 2 (M/M/2, + carril reversible),
+     * por lo que siempre existe referencia teórica de Kendall (§4).
+     */
+    actualizarNotaNC: function () {
+      const p = this.parametros;
+      const panel = this.dom.panelAnaliticoActual;
+      if (!panel) return;
+      const titulo = `<h4 style="color: #fff; font-size: 13px; margin-bottom: 6px;">🎛️ Configuración actual del simulador (NC = ${p.NC})</h4>`;
+      const an = SimModelo.analitico(p.TLL, p.TS * (p.LLU ? 0.8 : 1), p.NC, 0);
+      if (!an.aplicable) {
+        panel.innerHTML = titulo + `<p>⚠️ ${an.motivo}</p>`;
+        return;
+      }
+      panel.innerHTML = titulo +
+        `<p>M/M/${p.NC} con TLL = ${p.TLL} veh/h y TS = ${Math.round(an.TS)} veh/h: ` +
+        `<strong>UT = ${(an.UT * 100).toFixed(1)} %</strong> · <strong>LC = ${an.LC.toFixed(2)} veh</strong> · ` +
+        `<strong>TE = ${an.TE_s.toFixed(2)} s</strong> · <strong>TR = ${an.TR_min.toFixed(2)} min</strong> ` +
+        '(valores de régimen permanente, sin retenciones, buses, pesados ni incidentes).</p>';
     },
 
     iniciarSimulacion: function () {
@@ -623,7 +669,7 @@
         tr.innerHTML = `
           <td><strong>#${item.id}</strong><div style="font-size: 10px; color: var(--text-dim);">${item.fecha}</div></td>
           <td><span class="badge-tag">${item.estrategia}</span></td>
-          <td>TLL: ${item.params.TLL} | TS: ${item.params.TS} | NC: ${item.params.NC}</td>
+          <td>TLL: ${item.params.TLL} | TS: ${item.params.TS} | NC: ${item.params.NC}<div style="font-size: 10px; color: var(--text-dim);">TRET: ${item.params.TRET} | TPASO: ${item.params.TPASO != null ? item.params.TPASO : '—'} | PB: ${item.params.PB}% | PP: ${item.params.PP}% | TV: ${item.params.TV} s | IN: ${item.params.IN ? 'Sí' : 'No'}</div></td>
           <td>${item.metricas.UT} %</td>
           <td>${item.metricas.LC} veh</td>
           <td>${item.metricas.TE_s} s</td>
