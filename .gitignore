@@ -1,0 +1,25 @@
+# Entornos
+.venv/
+venv/
+node_modules/
+__pycache__/
+*.pyc
+
+# Builds de Next.js
+.next/
+out/
+dist/
+
+# Base de datos local y entorno
+*.db
+*.sqlite
+.env
+.env.local
+
+# Temporales
+prueba_tmp/
+*.log
+.DS_Store
+
+# Parches de trabajo (los cambios ya están aplicados en el código)
+*.patch

@@ -4,10 +4,11 @@
 # =============================================================================
 
 PORT=8000
-DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/prototipo_frontend" && pwd)"
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/simulador_trafico_mvp" && pwd)"
 
 echo "======================================================================="
-echo "   SIMULADOR DE COLAS VEHICULARES CA-5 SUR — TRAMO LOARQUE - KM 5     "
+echo "   SIMULADOR DE COLAS
+ VEHICULARES CA-5 SUR — TRAMO LOARQUE - KM 5     "
 echo "   Teoría de la Simulación • UNAH • Grupo 4                            "
 echo "======================================================================="
 echo ""
