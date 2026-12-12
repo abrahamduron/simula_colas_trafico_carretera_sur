@@ -9,6 +9,7 @@
   'use strict';
 
   const LANE_H = 30;
+  const N_CARRILES = 2; // sentido evaluado: carril existente (0) + carril reversible (1). Vía total = 3 carriles (1 opuesto + 2)
   const GAP = 5;
   const COLORES_EC = { Libre: '#10B981', Ocupado: '#F59E0B', Retenido: '#EF4444', Cerrado: '#475569' };
   const AUTOS = ['#F8FAFC', '#CBD5E1', '#94A3B8', '#DC2626', '#2563EB', '#111827', '#0EA5E9', '#B45309', '#16A34A', '#7C3AED', '#E2E8F0', '#334155'];
@@ -144,7 +145,7 @@
       this.yOpp = this.yBermaSup + 10;
       this.yMediana = this.yOpp + LANE_H;
       this.yEval = this.yMediana + 10;
-      this.yBermaInf = this.yEval + 3 * LANE_H;
+      this.yBermaInf = this.yEval + N_CARRILES * LANE_H;
       this.yAcera = this.yBermaInf + 10;
       this.ySuelo = this.yAcera + 12;
       this.xStop = Math.round(this.W * 0.58);
@@ -261,7 +262,7 @@
       ctx.fillStyle = '#9CA3AF'; ctx.fillRect(0, this.yAcera, W, 12);
       ctx.fillStyle = '#3A3F47'; ctx.fillRect(0, this.yBermaSup, W, this.yAcera - this.yBermaSup);
       ctx.fillStyle = '#2B2F36'; ctx.fillRect(0, this.yOpp, W, LANE_H);
-      ctx.fillRect(0, this.yEval, W, 3 * LANE_H);
+      ctx.fillRect(0, this.yEval, W, N_CARRILES * LANE_H);
       // textura de asfalto
       ctx.fillStyle = 'rgba(255,255,255,0.025)';
       for (let i = 0; i < W * 1.2; i++) ctx.fillRect(rng() * W, this.yOpp + rng() * (this.yBermaInf - this.yOpp), 1.2, 1.2);
@@ -276,9 +277,9 @@
       ctx.fillStyle = '#E5E7EB';
       ctx.fillRect(0, this.yOpp + 1, W, 1.5); ctx.fillRect(0, this.yBermaInf - 2.5, W, 1.5);
       // Separadores de carril (discontinuos; continuos sobre el puente)
-      for (let k = 1; k < 3; k++) {
+      for (let k = 1; k < N_CARRILES; k++) {
         const y = this.yBermaInf - k * LANE_H - 0.75;
-        ctx.fillStyle = (e.estrategia === 'reversible' && k === 2) ? '#F59E0B' : '#E5E7EB';
+        ctx.fillStyle = (e.estrategia === 'reversible' || e.NC >= 2) ? '#F59E0B' : '#E5E7EB';
         for (let x = 0; x < W; x += 26) {
           if (x > this.xStop - 30 && x < this.xExit) continue;
           ctx.fillRect(x, y, 14, 1.5);
@@ -290,7 +291,7 @@
       for (let x = 60; x < W; x += 180) this._flecha(ctx, x, this.oppY(), -1);
 
       // Carriles cerrados (no habilitados) y carril reversible
-      for (let k = 0; k < 3; k++) {
+      for (let k = 0; k < N_CARRILES; k++) {
         const y0 = this.yBermaInf - (k + 1) * LANE_H, cy = this.laneY(k);
         if (k >= e.NC) {
           ctx.save();
@@ -301,9 +302,9 @@
           ctx.restore();
           for (let x = 40; x < W - 30; x += 70) this._cono(ctx, x, y0 + 3);
           for (let x = this.xStop - 20; x < this.xExit + 20; x += 18) this._cono(ctx, x, cy);
-          etiqueta(ctx, 120, cy, `Carril ${k + 1} · no habilitado${e.estrategia === 'retencion' ? ' (obra)' : ''}`, { bg: 'rgba(15,23,42,0.75)', fg: '#94A3B8', font: '600 10px system-ui, sans-serif' });
+          etiqueta(ctx, 120, cy, `${k === 1 ? 'Carril reversible' : 'Carril ' + (k + 1)} · no habilitado${e.estrategia === 'retencion' ? ' (obra)' : ''}`, { bg: 'rgba(15,23,42,0.75)', fg: '#94A3B8', font: '600 10px system-ui, sans-serif' });
         } else {
-          if (e.estrategia === 'reversible' && k === 1) {
+          if (k === 1) {
             ctx.fillStyle = 'rgba(245,158,11,0.10)'; ctx.fillRect(0, y0, W, LANE_H);
             ctx.fillStyle = 'rgba(245,158,11,0.55)';
             for (let x = 30; x < this.xStop - 40; x += 90) this._chevron(ctx, x, cy);
@@ -445,7 +446,7 @@
     _actualizar(dt, vel) {
       const sim = this.sim, V = this._velocidadVisual(vel);
       // Cola FIFO repartida por carril
-      const offs = [0, 0, 0];
+      const offs = [0, 0];
       this.ocultos = 0;
       for (const v of sim.cola) {
         const s = this.sprites.get(v.id);
@@ -471,7 +472,7 @@
         s.y += (this.laneY(c.id) - s.y) * Math.min(1, dt * 5);
       }
       // Salida hacia Loarque (seguimiento simple para no traslaparse)
-      const porCarril = [[], [], []];
+      const porCarril = [[], []];
       for (const s of this.salidas) {
         const f = s.tipo === 'pesado' ? 0.6 : s.tipo === 'bus' ? 0.78 : 1;
         s.x += V * f * dt;
@@ -544,9 +545,9 @@
       const ctx = this.ctx, x = this.xStop - 3;
       const ec = this.sim.estadoCarriles();
       ctx.fillStyle = 'rgba(241,245,249,0.9)';
-      for (let k = 0; k < 3; k++) if (ec[k] !== 'Cerrado') ctx.fillRect(this.xStop - 1, this.yBermaInf - (k + 1) * LANE_H + 2, 2.5, LANE_H - 4);
-      ctx.fillStyle = '#0F172A'; rr(ctx, x - 9, this.yEval - 6, 9, 3 * LANE_H + 12, 3); ctx.fill();
-      for (let k = 0; k < 3; k++) {
+      for (let k = 0; k < N_CARRILES; k++) if (ec[k] !== 'Cerrado') ctx.fillRect(this.xStop - 1, this.yBermaInf - (k + 1) * LANE_H + 2, 2.5, LANE_H - 4);
+      ctx.fillStyle = '#0F172A'; rr(ctx, x - 9, this.yEval - 6, 9, N_CARRILES * LANE_H + 12, 3); ctx.fill();
+      for (let k = 0; k < N_CARRILES; k++) {
         const y = this.laneY(k), c = COLORES_EC[ec[k]];
         ctx.save(); ctx.shadowColor = c; ctx.shadowBlur = ec[k] === 'Cerrado' ? 0 : 8;
         ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x - 4.5, y, 3.4, 0, Math.PI * 2); ctx.fill();
@@ -604,7 +605,7 @@
 
     _dibujarDesborde() {
       if (this.ocultos <= 0) return;
-      etiqueta(this.ctx, 8, this.yEval + 3 * LANE_H / 2, `◀ +${this.ocultos.toLocaleString('es-HN')} veh. en cola fuera de vista`, { bg: 'rgba(220,38,38,0.92)', fg: '#FFF', font: '700 11px system-ui, sans-serif' });
+      etiqueta(this.ctx, 8, this.yEval + N_CARRILES * LANE_H / 2, `◀ +${this.ocultos.toLocaleString('es-HN')} veh. en cola fuera de vista`, { bg: 'rgba(220,38,38,0.92)', fg: '#FFF', font: '700 11px system-ui, sans-serif' });
     }
 
     _lluvia(dt) {

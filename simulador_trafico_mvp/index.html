@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SimulaTraffic CA-5 Sur | Simulador de Colas Vehiculares • UNAH IS-910</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo_simulador_ca5_sur_icon.svg">
+  <link rel="stylesheet" href="js/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+
+  <!-- ==================== HEADER PRINCIPAL ==================== -->
+  <header class="header-principal">
+    <div class="header-container">
+      <div class="header-branding" style="cursor: pointer;" onclick="window.AppSimulador.navegarA('tabInicio')">
+        <img src="assets/logo_simulador_ca5_sur_banner.svg" alt="Simulador CA-5 Sur" class="logo-banner-img">
+        <div class="header-badges">
+          <span class="badge-tag des">M/M/c DES</span>
+          <span class="badge-tag unah">UNAH · IS-910</span>
+        </div>
+      </div>
+
+      <!-- Navegación por pestañas -->
+      <nav class="nav-tabs">
+        <button class="nav-tab-btn activo" data-tab="tabInicio">
+          <span>🏠</span> Inicio
+        </button>
+        <button class="nav-tab-btn" data-tab="tabSimulador">
+          <span>🚦</span> Simulador
+        </button>
+        <button class="nav-tab-btn" data-tab="tabComparador">
+          <span>📊</span> Escenarios
+        </button>
+        <button class="nav-tab-btn" data-tab="tabAnalitica">
+          <span>📐</span> Validación
+        </button>
+        <button class="nav-tab-btn" data-tab="tabHistorial">
+          <span>🗄️</span> SQLite
+        </button>
+        <button class="nav-tab-btn" data-tab="tabAyuda">
+          <span>📖</span> Ayuda
+        </button>
+        <button class="nav-tab-btn" data-tab="tabSobre">
+          <span>ℹ️</span> Sobre SimulaTraffic
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== CONTENEDOR PRINCIPAL ==================== -->
+  <main class="app-main">
+
+    <!-- ============================================================ -->
+    <!-- PANTALLA 1: INICIO / BIENVENIDA AL SIMULADOR                -->
+    <!-- ============================================================ -->
+    <section id="tabInicio" class="tab-contenido activo">
+      <div class="welcome-hero">
+        <img src="assets/logo_simulador_ca5_sur_artistic.png" alt="Badge SimulaTraffic CA-5 Sur" class="welcome-badge-img">
+        
+        <div class="header-badges" style="justify-content: center; margin-bottom: 12px;">
+          <span class="badge-tag des">Simulación de Eventos Discretos</span>
+          <span class="badge-tag unah">UNAH · IS-910 Teoría de la Simulación</span>
+          <span class="badge-tag">Grupo #4</span>
+        </div>
+
+        <h1 class="welcome-title">Bienvenido a SimulaTraffic CA-5 Sur</h1>
+        <p class="welcome-subtitle">Simulador Estocástico de Colas y Tráfico Vehicular • Tramo Loarque – Germania / km 5</p>
+        
+        <p class="welcome-description">
+          Plataforma web computacional para analizar y predecir la formación de congestionamiento vial en la salida al sur de Tegucigalpa. Modela la interacción real del <strong>carril reversible dinámico</strong>, las <strong>retenciones por obras viales de 20 minutos</strong> en el Puente Germania, la pendiente pronunciada hacia El Tizatillo y factores climáticos estocásticos mediante <strong>Teoría de Colas Kendall M/M/c</strong>.
+        </p>
+
+        <!-- LOS TRES BOTONES PRINCIPALES SOLICITADOS -->
+        <div class="welcome-cta-group">
+          <button class="btn-hero-cta comenzar" onclick="window.AppSimulador.navegarA('tabSimulador')">
+            <span class="cta-icon">▶</span> COMENZAR
+          </button>
+          
+          <button class="btn-hero-cta ayuda" onclick="window.AppSimulador.navegarA('tabAyuda')">
+            <span class="cta-icon">📖</span> AYUDA
+          </button>
+          
+          <button class="btn-hero-cta sobre" onclick="window.AppSimulador.navegarA('tabSobre')">
+            <span class="cta-icon">ℹ️</span> SOBRE SIMULATRAFFIC
+          </button>
+        </div>
+      </div>
+
+      <!-- TARJETAS DE CARACTERÍSTICAS PRINCIPALES -->
+      <div class="welcome-features-grid">
+        <div class="welcome-feat-card">
+          <div class="welcome-feat-icon vial">🚗</div>
+          <h3 class="welcome-feat-title">Problemática Vial Real CA-5</h3>
+          <p class="welcome-feat-desc">
+            Vía diseñada para 8,000 vehículos diarios que actualmente soporta más de 30,000. Los ciudadanos sufren retrasos de 1 a 3 horas debido a obras de ampliación, camiones pesados en pendiente y paradas de bus sin bahía.
+          </p>
+        </div>
+
+        <div class="welcome-feat-card">
+          <div class="welcome-feat-icon math">📐</div>
+          <h3 class="welcome-feat-title">Teoría de Colas M/M/c</h3>
+          <p class="welcome-feat-desc">
+            Modelado con llegadas de Poisson, tiempos de servicio exponenciales y disciplina FIFO. Verificado científicamente contra las soluciones analíticas de Kendall y la Ley de Little (\(\mathit{TE} = \dfrac{\mathit{LC}}{\mathit{TLL}}\)).
+          </p>
+        </div>
+
+        <div class="welcome-feat-card">
+          <div class="welcome-feat-icon stats">📊</div>
+          <h3 class="welcome-feat-title">Experimentación y Réplicas</h3>
+          <p class="welcome-feat-desc">
+            Evaluación comparativa de 3 escenarios con 30 réplicas estocásticas independientes e Intervalos de Confianza al 95 % (t-Student) para sustentar la toma de decisiones con rigor técnico.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- PANTALLA 2: SIMULADOR EN VIVO (HERRAMIENTA DINÁMICA)        -->
+    <!-- ============================================================ -->
+    <section id="tabSimulador" class="tab-contenido">
+      <div class="simulador-grid">
+        
+        <!-- COLUMNA IZQUIERDA: CONTROLES Y PARÁMETROS -->
+        <aside class="panel-card">
+          <div class="panel-header">
+            <h2 class="panel-title"><span class="icon">⚙️</span> Configuración de Tráfico</h2>
+            <span class="badge-tag" id="simStatusText">Listo</span>
+          </div>
+
+          <!-- BOTONES DE ESTRATEGIA Y OPERACIÓN (RECURSOS UI DEL KIT) -->
+          <div class="action-buttons-grid">
+            <button id="btnIniciarSimulacion" class="btn-action-asset" title="Iniciar motor SimPy / DES">
+              <img src="assets/btn_iniciar_simulacion.svg" alt="Iniciar Simulación">
+            </button>
+            <button id="btnCarrilReversible" class="btn-action-asset" title="Estrategia: Habilitar carril reversible (NC = 2)">
+              <img src="assets/btn_carril_reversible.svg" alt="Carril Reversible">
+            </button>
+            <button id="btnRetencionObra" class="btn-action-asset" title="Estrategia: Cierre por obra (TS = 0 por TRET)">
+              <img src="assets/btn_retencion_obra.svg" alt="Retención por Obra">
+            </button>
+            <button id="btnGuardarSqlite" class="btn-action-asset" title="Registrar corrida en persistencia SQLite" disabled>
+              <img src="assets/btn_guardar_sqlite.svg" alt="Guardar en SQLite">
+            </button>
+            <button id="btnCompararEscenarios" class="btn-action-asset" title="Comparar Escenario 1 vs 2 vs 3">
+              <img src="assets/btn_comparar_escenarios.svg" alt="Comparar Escenarios">
+            </button>
+            <button id="btnRestablecer" class="btn-action-asset" title="Restablecer a valores de aforo en campo">
+              <img src="assets/btn_restablecer.svg" alt="Restablecer Parámetros">
+            </button>
+          </div>
+
+          <!-- ALERTA DE ESTABILIDAD VIAL (UT >= 1) -->
+          <div id="alertEstabilidad" style="display: none; background: rgba(239,68,68,0.2); border: 1px solid #ef4444; border-radius: 8px; padding: 10px; margin-bottom: 14px; font-size: 11px; color: #fca5a5;"></div>
+
+          <!-- SELECTOR DE FRANJA HORARIA -->
+          <div class="form-group">
+            <div class="form-label-row">
+              <label class="form-label" for="selectFranja"><span>⏰</span> Franja de Aforo (§6.1)</label>
+            </div>
+            <select id="selectFranja" style="width: 100%; padding: 8px 12px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-sm); color: #fff; font-size: 12px; outline: none;">
+              <option value="pico">Hora Pico Matutina (5:30 a. m. – 8:00 a. m.)</option>
+              <option value="valle">Hora Valle (11:00 a. m. – 1:00 p. m.)</option>
+            </select>
+          </div>
+
+          <!-- SLIDER: TLL -->
+          <div class="form-group">
+            <div class="form-label-row">
+              <span class="form-label">Tasa de Llegada <code class="form-sigla">TLL</code></span>
+              <span class="form-val-display" id="valTLL">900 veh/h</span>
+            </div>
+            <input type="range" id="inputTLL" class="input-slider" min="600" max="2400" step="10" value="900">
+            <div class="form-range-limits"><span>600 veh/h</span><span>Nominal: 900</span><span>2400 veh/h</span></div>
+          </div>
+
+          <!-- SLIDER: TS -->
+          <div class="form-group">
+            <div class="form-label-row">
+              <span class="form-label">Tasa de Servicio / carril <code class="form-sigla">TS</code></span>
+              <span class="form-val-display" id="valTS">1200 veh/h</span>
+            </div>
+            <input type="range" id="inputTS" class="input-slider" min="1000" max="1600" step="10" value="1200">
+            <div class="form-range-limits"><span>1000 veh/h</span><span>Nominal: 1200</span><span>1600 veh/h</span></div>
+          </div>
+
+          <!-- SLIDER: NC -->
+          <div class="form-group">
+            <div class="form-label-row">
+              <span class="form-label">Carriles Habilitados <code class="form-sigla">NC</code></span>
+              <span class="form-val-display" id="valNC">1 carriles</span>
+            </div>
+            <input type="range" id="inputNC" class="input-slider" min="1" max="2" step="1" value="1">
+            <div class="form-range-limits"><span>1 (M/M/1 · carril existente)</span><span>2 (M/M/2 · + reversible)</span></div>
+            <div style="margin-top: 6px; font-size: 10.5px; color: #93c5fd; line-height: 1.4;">
+              ℹ️ Solo se simula el sentido sur→capital (carril existente + reversible). El carril en sentido capital→sur es decorativo y no interviene en el cálculo.
+            </div>
+          </div>
+
+          <!-- SLIDER: TRET -->
+          <div class="form-group">
+            <div class="form-label-row">
+              <span class="form-label">Retención por Obra <code class="form-sigla">TRET</code></span>
+              <span class="form-val-display" id="valTRET">20 min</span>
+            </div>
+            <input type="range" id="inputTRET" class="input-slider" min="0" max="30" step="1" value="20">
+            <div class="form-range-limits"><span>0 min</span><span>Nominal: 20 min</span><span>30 min</span></div>
+          </div>
+
+          <!-- SLIDER: TPASO (ventana de paso libre del ciclo de retenciones) -->
+          <div class="form-group">
+            <div class="form-label-row">
+              <span class="form-label">Paso Libre entre Retenciones <code class="form-sigla">TPASO</code></span>
+              <span class="form-val-display" id="valTPASO">20 min</span>
+            </div>
+            <input type="range" id="inputTPASO" class="input-slider" min="5" max="60" step="5" value="20">
+            <div class="form-range-limits"><span>5 min</span><span>Ciclo [TRET cierre, TPASO paso]</span><span>60 min</span></div>
+          </div>
+
+          <!-- SLIDERS: PB Y PP (TIPOLOGÍA VEHICULAR) -->
+          <div class="form-group">
+            <div class="form-label-row">
+              <span class="form-label">Autobuses y Colectivos <code class="form-sigla">PB</code></span>
+              <span class="form-val-display" id="valPB">0 %</span>
+            </div>
+            <input type="range" id="inputPB" class="input-slider" min="0" max="30" step="1" value="0">
+            <div class="form-range-limits"><span>0 %</span><span>Microbloqueos sin bahía</span><span>30 %</span></div>
+          </div>
+
+          <div class="form-group">
+            <div class="form-label-row">
+              <span class="form-label">Vehículos Pesados / Rastras <code class="form-sigla">PP</code></span>
+              <span class="form-val-display" id="valPP">0 %</span>
+            </div>
+            <input type="range" id="inputPP" class="input-slider" min="0" max="40" step="1" value="0">
+            <div class="form-range-limits"><span>0 %</span><span>Penalización pendiente ×2.5</span><span>40 %</span></div>
+          </div>
+
+          <!-- SLIDER: TV -->
+          <div class="form-group">
+            <div class="form-label-row">
+              <span class="form-label">Tiempo de Verde <code class="form-sigla">TV</code></span>
+              <span class="form-val-display" id="valTV">60 s</span>
+            </div>
+            <input type="range" id="inputTV" class="input-slider" min="30" max="120" step="5" value="60">
+            <div class="form-range-limits"><span>30 s</span><span>Se registra; no altera TS</span><span>120 s</span></div>
+          </div>
+
+          <!-- SWITCHES: INCIDENTES (IN) Y LLUVIA (LLU) -->
+          <div class="switches-row">
+            <label class="switch-card">
+              <div class="switch-info">
+                <span class="switch-title">Incidentes <code class="form-sigla">IN</code></span>
+                <span class="switch-desc">Colisión aleatoria</span>
+              </div>
+              <div class="toggle-switch">
+                <input type="checkbox" id="switchIN">
+                <span class="toggle-slider"></span>
+              </div>
+            </label>
+
+            <label class="switch-card">
+              <div class="switch-info">
+                <span class="switch-title">Lluvia <code class="form-sigla">LLU</code></span>
+                <span class="switch-desc">Contrae TS 20%</span>
+              </div>
+              <div class="toggle-switch">
+                <input type="checkbox" id="switchLLU">
+                <span class="toggle-slider"></span>
+              </div>
+            </label>
+          </div>
+
+        </aside>
+
+        <!-- COLUMNA DERECHA: LIENZO DE CARRETERA, KPIS Y GRÁFICAS -->
+        <div class="simulacion-main-col">
+
+          <!-- BARRA SUPERIOR DE ESTADO Y TIEMPO -->
+          <div class="status-bar-card">
+            <div class="reloj-simulacion">
+              <div class="reloj-icono">⏱️</div>
+              <div class="reloj-tiempo">
+                <div class="reloj-digital" id="relojDigital">05:30:00</div>
+                <div class="reloj-franja" id="relojFranja">Reloj Maestro RE: 0.0 min (Hora Pico Matutina)</div>
+              </div>
+            </div>
+
+            <!-- CONTROLES DE VELOCIDAD DE SIMULACIÓN -->
+            <div class="sim-speed-controls">
+              <span style="font-size: 11px; color: var(--text-dim); margin-right: 4px;">Velocidad:</span>
+              <button class="btn-speed" data-speed="1">1x</button>
+              <button class="btn-speed" data-speed="2">2x</button>
+              <button class="btn-speed activo" data-speed="5">5x</button>
+              <button class="btn-speed" data-speed="15">15x</button>
+              <button class="btn-speed" data-speed="30">30x</button>
+            </div>
+          </div>
+
+          <!-- LIENZO DE CARRETERA CA-5 SUR CON VEHÍCULOS ANIMADOS -->
+          <div class="canvas-road-container">
+            <canvas id="canvasCarretera"></canvas>
+            
+            <div class="road-overlay-legend">
+              <div class="legend-item"><span class="legend-dot" style="background: #10B981;"></span> Carril Libre</div>
+              <div class="legend-item"><span class="legend-dot" style="background: #F59E0B;"></span> Carril Ocupado / Reversible</div>
+              <div class="legend-item"><span class="legend-dot" style="background: #EF4444;"></span> Retención por Obra (TS=0)</div>
+              <div class="legend-item"><span class="legend-dot" style="background: #475569;"></span> Carril No Habilitado</div>
+            </div>
+          </div>
+
+          <!-- TARJETAS KPIS DE TEORÍA DE COLAS -->
+          <div class="kpis-grid">
+            <div class="kpi-card ut">
+              <div class="kpi-header">
+                <span class="kpi-title">Utilización Vial</span>
+                <span class="kpi-sigla">UT</span>
+              </div>
+              <div class="kpi-val" id="kpiUT">75.0 %</div>
+              <div class="kpi-val-sub">
+                <span>Capacidad ocupada</span>
+                <span class="kpi-tag-status optimo" id="tagStatusUT">Fluido</span>
+              </div>
+            </div>
+
+            <div class="kpi-card lc">
+              <div class="kpi-header">
+                <span class="kpi-title">Longitud de Cola</span>
+                <span class="kpi-sigla">LC</span>
+              </div>
+              <div class="kpi-val" id="kpiLC">2.3 veh</div>
+              <div class="kpi-val-sub">
+                <span>Máx registrada:</span>
+                <span id="kpiLCmax" style="color: #fff; font-weight: 700;">0 veh</span>
+              </div>
+            </div>
+
+            <div class="kpi-card te">
+              <div class="kpi-header">
+                <span class="kpi-title">Tiempo de Espera</span>
+                <span class="kpi-sigla">TE</span>
+              </div>
+              <div class="kpi-val" id="kpiTE">9.0 s</div>
+              <div class="kpi-val-sub">
+                <span>Demora en fila</span>
+                <span>Little: \(\mathit{TE} = \frac{\mathit{LC}}{\mathit{TLL}}\)</span>
+              </div>
+            </div>
+
+            <div class="kpi-card tr">
+              <div class="kpi-header">
+                <span class="kpi-title">Tiempo Total Viaje</span>
+                <span class="kpi-sigla">TR</span>
+              </div>
+              <div class="kpi-val" id="kpiTR">6.15 min</div>
+              <div class="kpi-val-sub">
+                <span>T_libre (6 min) + TE</span>
+                <span>Loarque – km 5</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- GRÁFICAS DE EVOLUCIÓN EN TIEMPO REAL -->
+          <div class="charts-grid">
+            <div class="chart-card">
+              <div class="chart-header">
+                <h3 class="chart-title">Evolución de Longitud de Cola LC(t) con Zonas de Retención</h3>
+                <span class="badge-tag">Tiempo Real</span>
+              </div>
+              <p class="chart-nota">Esta gráfica se llena en tiempo real: aparece el valor de LC(t) cada vez que la simulación avanza. Las franjas rojas marcan los periodos de retención por obra.</p>
+              <div class="chart-canvas-box">
+                <canvas id="chartColaTiempo"></canvas>
+                <div id="chartColaVacio" class="chart-vacio">
+                  <strong>Aún no hay datos para graficar</strong>
+                  <span>La curva de LC(t) aparece aquí en cuanto la simulación empieza a registrar datos (al presionar <em>Iniciar Simulación</em>). Los primeros puntos tardan unos segundos; con la velocidad 15x o 30x aparecen más rápido.</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="chart-card">
+              <div class="chart-header">
+                <h3 class="chart-title">Resumen del Tramo Loarque - km 5</h3>
+              </div>
+              <div style="font-size: 12px; color: var(--text-muted); display: flex; flex-direction: column; gap: 8px;">
+                <p>📍 <strong>Corredor vial:</strong> Salida al Sur de Tegucigalpa (5.0 km de longitud).</p>
+                <p>🚗 <strong>Velocidad libre reglamentaria:</strong> 50 km/h (Tiempo a flujo libre = 6.00 minutos).</p>
+                <p>🚧 <strong>Punto Crítico:</strong> Estrechamiento en Puente Germania y subida hacia El Tizatillo.</p>
+                <p>⚠️ <strong>Diferenciador del modelo:</strong> Carril reversible dinámico matutino vs Retenciones cíclicas de 20 min en obra.</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- PANTALLA 3: AYUDA Y TUTORIAL DE USO                          -->
+    <!-- ============================================================ -->
+    <section id="tabAyuda" class="tab-contenido">
+      <div class="welcome-hero" style="padding: 32px 24px; text-align: left; margin-bottom: 24px;">
+        <h2 style="font-size: 24px; font-weight: 800; color: #fff; margin-bottom: 6px;">📖 Centro de Ayuda y Tutorial de Uso</h2>
+        <p style="font-size: 14px; color: #94a3b8; max-width: 800px;">
+          Aprende cómo utilizar SimulaTraffic para configurar escenarios de tráfico, activar estrategias operativas viales, interpretar los indicadores de desempeño y evaluar hipótesis de mitigación de congestión.
+        </p>
+      </div>
+
+      <div class="ayuda-container">
+        <!-- PASO 1 -->
+        <div class="tutorial-step-card">
+          <div class="step-number-badge">1</div>
+          <div class="step-content">
+            <h3>Configurar Parámetros de Entrada</h3>
+            <p>
+              En la barra lateral izquierda, utiliza los controles deslizantes para definir la demanda y capacidad vial:
+            </p>
+            <ul style="margin-left: 20px; font-size: 13px; color: var(--text-muted); line-height: 1.6;">
+              <li><strong>TLL (Tasa de Llegada):</strong> Cantidad de vehículos que entran al tramo por hora (600 a 2,400 veh/h).</li>
+              <li><strong>TS (Tasa de Servicio):</strong> Capacidad de despacho por carril en el cuello de botella (1,000 a 1,600 veh/h).</li>
+              <li><strong>NC (Carriles Habilitados):</strong> Número de carriles activos en el sentido analizado hacia la capital (1 a 2: carril existente + carril reversible). La vía completa tiene 3 carriles: 1 en sentido contrario y 2 en el sentido evaluado, uno de ellos reversible.</li>
+              <li><strong>PB y PP:</strong> Proporción de transporte público (% autobuses sin bahía) y camiones pesados (% rastras con penalización en pendiente).</li>
+              <li><strong>Factores Estocásticos:</strong> Activa los interruptores de <em>Lluvia</em> (reduce la velocidad y contrae TS un 20%) e <em>Incidentes</em> (colisiones aleatorias que bloquean carriles temporalmente).</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- PASO 2 -->
+        <div class="tutorial-step-card">
+          <div class="step-number-badge">2</div>
+          <div class="step-content">
+            <h3>Activar Estrategias de Control Vial</h3>
+            <p>
+              SimulaTraffic cuenta con botones dedicados para probar estrategias de gestión de tráfico en tiempo de ejecución:
+            </p>
+            
+            <div class="tutorial-botones-grid">
+              <div class="tutorial-btn-item">
+                <img src="assets/btn_carril_reversible.svg" alt="Botón Carril Reversible">
+                <div class="tutorial-btn-desc">
+                  <strong>Carril Reversible (NC = 2)</strong>
+                  Habilita un carril adicional en contraflujo para atender la alta demanda de la mañana hacia la capital.
+                </div>
+              </div>
+
+              <div class="tutorial-btn-item">
+                <img src="assets/btn_retencion_obra.svg" alt="Botón Retención Obra">
+                <div class="tutorial-btn-desc">
+                  <strong>Retención por Obra (TRET = 20 min)</strong>
+                  Simula la intervención de los agentes de tránsito deteniendo el flujo (TS = 0) para permitir el paso del sentido opuesto.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PASO 3 -->
+        <div class="tutorial-step-card">
+          <div class="step-number-badge">3</div>
+          <div class="step-content">
+            <h3>Interpretar los Indicadores de Rendimiento (KPIs)</h3>
+            <p>
+              Durante la simulación, monitorea en tiempo real las cuatro métricas fundamentales de Teoría de Colas:
+            </p>
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 8px;">
+              <div style="background: var(--bg-card); padding: 12px; border-radius: 8px;">
+                <strong style="color: #10B981;">UT (Utilización Vial):</strong> Porcentaje de ocupación de la vía. Si supera el 100%, el sistema entra en régimen inestable y la cola crecerá continuamente.
+              </div>
+              <div style="background: var(--bg-card); padding: 12px; border-radius: 8px;">
+                <strong style="color: #F59E0B;">LC (Longitud de Cola):</strong> Número promedio y máximo de vehículos retenidos en la fila de espera antes del Puente Germania.
+              </div>
+              <div style="background: var(--bg-card); padding: 12px; border-radius: 8px;">
+                <strong style="color: #3B82F6;">TE (Tiempo de Espera):</strong> Demora promedio invertida en la fila antes de recibir servicio (calculada mediante Ley de Little: \(\mathit{TE} = \dfrac{\mathit{LC}}{\mathit{TLL}}\)).
+              </div>
+              <div style="background: var(--bg-card); padding: 12px; border-radius: 8px;">
+                <strong style="color: #EF4444;">TR (Tiempo Total de Viaje):</strong> Percepción global del usuario para recorrer los 5.0 km del tramo Loarque – km 5 (\(\mathit{TR} = T_{\text{libre}} + \mathit{TE}\)).
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PASO 4 -->
+        <div class="tutorial-step-card">
+          <div class="step-number-badge">4</div>
+          <div class="step-content">
+            <h3>Guía de los Botones de Operación del Kit Gráfico</h3>
+            <div class="tutorial-botones-grid">
+              <div class="tutorial-btn-item">
+                <img src="assets/btn_iniciar_simulacion.svg" alt="Iniciar">
+                <div class="tutorial-btn-desc">
+                  <strong>Iniciar / Pausar Simulación</strong>
+                  Arranca o pausa el reloj maestro de eventos discretos.
+                </div>
+              </div>
+              <div class="tutorial-btn-item">
+                <img src="assets/btn_guardar_sqlite.svg" alt="Guardar SQLite">
+                <div class="tutorial-btn-desc">
+                  <strong>Guardar en Base de Datos</strong>
+                  Registra la corrida actual y sus métricas en el historial SQLite.
+                </div>
+              </div>
+              <div class="tutorial-btn-item">
+                <img src="assets/btn_comparar_escenarios.svg" alt="Comparar">
+                <div class="tutorial-btn-desc">
+                  <strong>Comparar Escenarios</strong>
+                  Abre la pestaña de experimentación con 30 réplicas estadísticas.
+                </div>
+              </div>
+              <div class="tutorial-btn-item">
+                <img src="assets/btn_restablecer.svg" alt="Restablecer">
+                <div class="tutorial-btn-desc">
+                  <strong>Restablecer Parámetros</strong>
+                  Reinicia todos los valores a los estándares de aforo en campo.
+                </div>
+              </div>
+            </div>
+
+            <div style="margin-top: 24px; text-align: center;">
+              <button class="btn-hero-cta comenzar" onclick="window.AppSimulador.navegarA('tabSimulador')">
+                <span class="cta-icon">▶</span> ¡ENTENDIDO! IR AL SIMULADOR AHORA
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- PANTALLA 4: SOBRE SIMULATRAFFIC                              -->
+    <!-- ============================================================ -->
+    <section id="tabSobre" class="tab-contenido">
+      <div class="sobre-hero">
+        <div class="sobre-hero-text">
+          <h2>Sobre SimulaTraffic · CA-5 Sur</h2>
+          <p>
+            Proyecto de investigación y desarrollo de software para la asignatura <strong>IS-910 Teoría de la Simulación</strong>, enfocado en solucionar la problemática de congestionamiento vial en la salida al sur de Tegucigalpa.
+          </p>
+        </div>
+        <img src="assets/logo_simulador_ca5_sur_artistic.png" alt="Badge" style="width: 130px; height: 130px; filter: drop-shadow(0 6px 16px rgba(0,0,0,0.5));">
+      </div>
+
+      <div class="sobre-sections-grid">
+        <!-- QUE ES SIMULATRAFFIC -->
+        <div class="sobre-card">
+          <h3><span>🚦</span> ¿Qué es SimulaTraffic?</h3>
+          <p>
+            Es una herramienta web computacional moderna, ágil y de código abierto que aplica los fundamentos de la <strong>Teoría de Líneas de Espera (Kendall M/M/c)</strong> y la <strong>Simulación de Eventos Discretos (DES)</strong> para modelar el comportamiento del flujo vehicular en cuellos de botella urbanos y carreteras nacionales.
+          </p>
+          <p>
+            A diferencia de paquetes comerciales como Vissim o SUMO que demandan costosas licencias y calibraciones cartográficas masivas, SimulaTraffic se centra con precisión analítica en el <strong>corredor lineal de 5.0 km Loarque – Germania – km 5</strong>, permitiendo experimentar con medidas viales de manera inmediata.
+          </p>
+        </div>
+
+        <!-- QUE RESUELVE -->
+        <div class="sobre-card">
+          <h3><span>💡</span> ¿Qué Resuelve en la Simulación?</h3>
+          <p>
+            Permite a ingenieros de tráfico, autoridades (SIT, AMDC, DNVT) y tomadores de decisiones evaluar hipótesis operativas <strong>antes de intervenir la carretera real</strong>:
+          </p>
+          <ul style="margin-left: 20px; font-size: 13px; color: var(--text-muted); line-height: 1.6;">
+            <li>Cuantificar el beneficio exacto de implementar un <strong>carril reversible</strong> (reducción del tiempo de espera de 9.0 s a 0.49 s).</li>
+            <li>Dimensionar el impacto de las <strong>retenciones por obra de 20 min</strong> (\(\Delta \mathit{LC} = 300\text{ vehículos en cola}\) y aumento del tiempo de viaje a más de 26 min).</li>
+            <li>Medir el efecto de la pérdida de adherencia por <strong>lluvia intensa</strong> (\(-20\%\) de capacidad de servicio) y la lentitud del <strong>transporte pesado en pendiente</strong>.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- IMPACTOS DEL PROYECTO -->
+      <div class="panel-card" style="margin-bottom: 24px;">
+        <h3 style="font-size: 16px; font-weight: 700; color: #fff; margin-bottom: 16px;">Impactos Significativos del Proyecto (§8 de la Propuesta):</h3>
+        
+        <ul class="impactos-list">
+          <li class="impacto-item">
+            <span class="impacto-badge soc">Social</span>
+            <span>Aporta datos para mitigar el estrés cotidiano y las pérdidas de horas-hombre de decenas de miles de capitalinos que hoy sufren retrasos de 1 a 3 horas diarias en la salida al sur.</span>
+          </li>
+          <li class="impacto-item">
+            <span class="impacto-badge amb">Ambiental</span>
+            <span>Permite diseñar medidas que disipan colas y reducen el ciclo de "arranque y parada" (stop-and-go), minimizando el consumo innecesario de combustibles y la emisión de gases de efecto invernadero (CO, CO2) en la cuenca sur.</span>
+          </li>
+          <li class="impacto-item">
+            <span class="impacto-badge eco">Económico</span>
+            <span>Minimiza costos de experimentación operativa al validar virtualmente políticas viales antes de comprometer presupuestos en intervenciones físicas, reduciendo el sobrecosto logístico al transporte de mercancías.</span>
+          </li>
+          <li class="impacto-item">
+            <span class="impacto-badge tec">Tecnológico</span>
+            <span>Demuestra la viabilidad de desarrollar simuladores científicos robustos y accesibles basados en estándares de la industria (Next.js, FastAPI, Python, SimPy y SQLite).</span>
+          </li>
+          <li class="impacto-item">
+            <span class="impacto-badge edu">Educativo</span>
+            <span>Aplica de manera rigurosa y tangible las competencias de la carrera de Ingeniería en Sistemas de la UNAH en modelos estocásticos y verificación estadística.</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- CRÉDITOS Y EQUIPO -->
+      <div class="equipo-creditos-card">
+        <h3 style="font-size: 16px; font-weight: 700; color: #fff; margin-bottom: 4px;">Universidad Nacional Autónoma de Honduras (UNAH)</h3>
+        <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">Facultad de Ingeniería • Carrera de Ingeniería en Sistemas • Asignatura: IS-910 Teoría de la Simulación</p>
+        <p style="font-size: 13px; color: #38bdf8; font-weight: 700;">Catedrático: Ing. Ricardo López • Sección: 1700</p>
+        
+        <div class="integrantes-flex">
+          <div class="integrante-box">
+            <div class="integrante-nombre">Henry Antonio Santos Salgado</div>
+            <div class="integrante-cuenta">N.° de Cuenta: 20111013629</div>
+          </div>
+          <div class="integrante-box">
+            <div class="integrante-nombre">Jorge Adalberto Cantarero Castro</div>
+            <div class="integrante-cuenta">N.° de Cuenta: 20171030583</div>
+          </div>
+          <div class="integrante-box">
+            <div class="integrante-nombre">Abraham de Jesús Durón Ríos</div>
+            <div class="integrante-cuenta">N.° de Cuenta: 20131001422</div>
+          </div>
+        </div>
+
+        <div style="margin-top: 24px;">
+          <button class="btn-hero-cta comenzar" onclick="window.AppSimulador.navegarA('tabSimulador')">
+            <span class="cta-icon">▶</span> IR AL SIMULADOR
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- PANTALLA 5: COMPARAR ESCENARIOS (§6.2)                       -->
+    <!-- ============================================================ -->
+    <section id="tabComparador" class="tab-contenido">
+      <div class="escenarios-hero">
+        <div class="escenarios-hero-info">
+          <h2>Evaluación Experimental de Escenarios (§6.2)</h2>
+          <p>Ejecución estocástica de <strong>30 réplicas independientes</strong> por escenario (semillas pseudoaleatorias distintas) con cálculo de intervalos de confianza al 95 % (t-Student) para los estimadores de tiempo de espera y viaje.</p>
+        </div>
+        <button class="btn-secondary" onclick="window.AppSimulador.ejecutarComparativaEscenarios()">
+          <span>🔄</span> Reejecutar 30 Réplicas
+        </button>
+      </div>
+
+      <!-- CÓMO SE OBTIENE EL COMPARATIVO -->
+      <div class="comparativo-explica">
+        <h3>¿Cómo se obtiene el comparativo?</h3>
+        <ol>
+          <li><strong>Independiente de la simulación en pantalla.</strong> Los valores no salen de la corrida que estás viendo en el Simulador: se calculan al entrar a esta pestaña (o al presionar <em>Reejecutar 30 Réplicas</em>), ejecutando cada escenario por separado y sin animación.</li>
+          <li><strong>30 réplicas por escenario.</strong> Cada réplica simula la franja completa de hora pico (5:30 – 8:00) con una semilla distinta; los tres escenarios comparten la misma demanda base (\(TLL = 900\ \text{veh/h}\), \(TS = 1{,}200\ \text{veh/h}\)) para que la comparación sea justa.</li>
+          <li><strong>Resumen estadístico.</strong> De las 30 réplicas se toma la media \(\bar{x}\) de TE y TR, y el intervalo de confianza al 95 % con t-Student:
+            <div class="formula-bloque">\[IC = \bar{x} \pm t_{0.975,\,29}\,\frac{s}{\sqrt{30}}\]</div></li>
+          <li><strong>Cómo leer las gráficas.</strong> La barra es la media y la línea vertical es el IC 95 %. Si los intervalos de dos escenarios no se traslapan, la diferencia entre ellos es estadísticamente significativa.</li>
+          <li><strong>Ver un escenario en vivo.</strong> El botón <em>Cargar en Simulador</em> de cada tarjeta lleva sus parámetros al Simulador para observar una sola corrida animada.</li>
+        </ol>
+      </div>
+
+      <!-- TARJETAS DE LOS 3 ESCENARIOS -->
+      <div class="escenarios-cards-grid">
+        <!-- ESCENARIO 1 -->
+        <div class="escenario-card esc-1">
+          <div>
+            <span class="escenario-badge">Escenario 1</span>
+            <h3 class="escenario-title">Situación Actual en Obra con Retenciones</h3>
+            <p class="escenario-desc">Línea base crítica: 1 solo carril útil habilitado hacia la capital en hora pico y retenciones periódicas por construcción de TRET = 20 min con TS = 0.</p>
+            <div class="escenario-params-list">
+              <div class="escenario-params-item"><span>Carriles (NC):</span> <span>1 carril</span></div>
+              <div class="escenario-params-item"><span>Retención (TRET):</span> <span>20 minutos</span></div>
+              <div class="escenario-params-item"><span>Tasa Servicio en obra:</span> <span>TS = 0 veh/h</span></div>
+            </div>
+          </div>
+          <button class="btn-ejecutar-escenario" data-escenario="1">Cargar en Simulador</button>
+        </div>
+
+        <!-- ESCENARIO 2 -->
+        <div class="escenario-card esc-2">
+          <div>
+            <span class="escenario-badge">Escenario 2</span>
+            <h3 class="escenario-title">Carril Reversible sin Cierres de Obra</h3>
+            <p class="escenario-desc">Gestión optimizada: 2 carriles en sentido prioritario matutino una vez concluida la ampliación, sin interrupciones por obra (TRET = 0).</p>
+            <div class="escenario-params-list">
+              <div class="escenario-params-item"><span>Carriles (NC):</span> <span>2 carriles (contraflujo)</span></div>
+              <div class="escenario-params-item"><span>Retención (TRET):</span> <span>0 minutos</span></div>
+              <div class="escenario-params-item"><span>Beneficio:</span> <span>Disipación casi total de cola</span></div>
+            </div>
+          </div>
+          <button class="btn-ejecutar-escenario" data-escenario="2">Cargar en Simulador</button>
+        </div>
+
+        <!-- ESCENARIO 3 -->
+        <div class="escenario-card esc-3">
+          <div>
+            <span class="escenario-badge">Escenario 3</span>
+            <h3 class="escenario-title">Condiciones Adversas (Lluvia, Incidentes)</h3>
+            <p class="escenario-desc">Estrés operativo severo: Lluvia intensa (contracción del 20 % en TS), 30 % de transporte de carga pesado en pendiente e incidentes mecánicos.</p>
+            <div class="escenario-params-list">
+              <div class="escenario-params-item"><span>Lluvia intensa (LLU):</span> <span>Sí (TS -20%)</span></div>
+              <div class="escenario-params-item"><span>Vehículos pesados (PP):</span> <span>30 % (×2.5 tiempo)</span></div>
+              <div class="escenario-params-item"><span>Incidentes viales (IN):</span> <span>Sí (bloqueo aleatorio)</span></div>
+            </div>
+          </div>
+          <button class="btn-ejecutar-escenario" data-escenario="3">Cargar en Simulador</button>
+        </div>
+      </div>
+
+      <!-- GRÁFICAS COMPARATIVAS CON INTERVALOS DE CONFIANZA -->
+      <div class="comparador-charts-row">
+        <div class="chart-card">
+          <div class="chart-canvas-box" style="height: 280px;">
+            <canvas id="chartComparativoTE"></canvas>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-canvas-box" style="height: 280px;">
+            <canvas id="chartComparativoTR"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- PANTALLA 6: VERIFICACIÓN ANALÍTICA (§4)                      -->
+    <!-- ============================================================ -->
+    <section id="tabAnalitica" class="tab-contenido">
+      <div class="analitica-card">
+        <h2 style="font-size: 18px; font-weight: 700; margin-bottom: 8px;">Validación Analítica Teórica M/M/c (§4 de la Propuesta)</h2>
+        <p style="font-size: 13px; color: var(--text-muted); line-height: 1.5;">
+          Comprobación matemática paso a paso de los dos ejemplos de régimen permanente definidos con \(\mathit{TLL} = 900\ \text{veh/h}\), \(\mathit{TS} = 1{,}200\ \text{veh/h}\) y \(T_{\text{libre}} = 6.00\ \text{min}\) (360 s).
+        </p>
+
+        <div class="table-responsive">
+          <table class="tabla-analitica">
+            <thead>
+              <tr>
+                <th>Caso Evaluado</th>
+                <th>Carriles (NC)</th>
+                <th>Utilización (UT)</th>
+                <th>Cola Media (LC)</th>
+                <th>Espera Media (TE)</th>
+                <th>Tiempo Libre</th>
+                <th>Recorrido Total (TR)</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody id="tablaAnaliticaBody">
+              <!-- Se puebla dinámicamente con las fórmulas exactas -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Verificación del escenario configurado actualmente en el simulador -->
+        <div id="panelAnaliticoActual" style="margin-top: 20px; padding: 14px 16px; background: rgba(56,189,248,0.08); border: 1px solid rgba(56,189,248,0.35); border-radius: var(--radius-md); font-size: 12px; color: var(--text-muted); line-height: 1.6;"></div>
+
+        <div style="margin-top: 24px; padding: 16px; background: rgba(0,0,0,0.25); border-radius: var(--radius-md); font-size: 12px; color: var(--text-muted); line-height: 1.6;">
+          <h4 style="color: #fff; font-size: 13px; margin-bottom: 6px;">📐 Fórmulas Teóricas Verificadas:</h4>
+          <p><strong>M/M/1 (Ejemplo 1):</strong></p>
+          <div class="formula-bloque">\[\mathit{UT} = \frac{\mathit{TLL}}{1 \times \mathit{TS}} = \frac{900}{1 \times 1200} = 0.750 \qquad \mathit{LC} = \frac{\mathit{UT}^{2}}{1 - \mathit{UT}} = \frac{0.750^{2}}{1 - 0.750} = 2.25\ \text{veh}\]
+          \[\mathit{TE} = \frac{\mathit{LC}}{\mathit{TLL}} = \frac{2.25}{900}\times 3600 = 9.00\ \text{s} \qquad \mathit{TR} = 6.00 + 0.15 = 6.15\ \text{min}\]</div>
+          <p><strong>M/M/2 (Ejemplo 2):</strong></p>
+          <div class="formula-bloque">\[\mathit{UT} = \frac{\mathit{TLL}}{2 \times \mathit{TS}} = \frac{900}{2 \times 1200} = 0.375 \qquad P_0 = 0.4545 \qquad \mathit{LC} = 0.1227\ \text{veh}\]
+          \[\mathit{TE} = 0.49\ \text{s} \qquad \mathit{TR} = 6.01\ \text{min}\]</div>
+          <p><strong>Extensión Retención por Obra</strong> (\(\mathit{TRET} = 20\ \text{min}\)):</p>
+          <div class="formula-bloque">\[\Delta \mathit{LC} = \mathit{TLL} \times \frac{\mathit{TRET}}{60} = 900 \times \frac{20}{60} = 300\ \text{vehículos en cola acumulada}\]
+          \[\mathit{TR} = 6.00 + 0.15 + 20.00 = 26.15\ \text{min}\]</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- PANTALLA 7: HISTORIAL SQLITE                                 -->
+    <!-- ============================================================ -->
+    <section id="tabHistorial" class="tab-contenido">
+      <div class="panel-card">
+        <div class="historial-toolbar">
+          <div>
+            <h2 style="font-size: 18px; font-weight: 700; margin-bottom: 4px;">Bitácora de Corridas (Persistencia SQLite / Repositorio)</h2>
+            <p style="font-size: 12px; color: var(--text-muted);">Registro de parámetros de entrada y métricas de salida conforme al patrón <code>CorridaRepository</code>.</p>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button class="btn-secondary" id="btnExportarJson">📥 Exportar JSON</button>
+            <button class="btn-secondary" id="btnLimpiarHistorial">🗑️ Vaciar Historial</button>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="tabla-analitica">
+            <thead>
+              <tr>
+                <th>ID / Fecha</th>
+                <th>Estrategia</th>
+                <th>Parámetros Clave</th>
+                <th>Utilización (UT)</th>
+                <th>Cola (LC)</th>
+                <th>Espera (TE)</th>
+                <th>Recorrido (TR)</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tablaHistorialBody">
+              <!-- Se puebla desde LocalStorage / SQLite -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="footer-principal">
+    <div class="footer-container">
+      <div>
+        <span>SimulaTraffic CA-5 Sur (Loarque – Germania / km 5) • UNAH IS-910 Teoría de la Simulación</span>
+      </div>
+      <div>
+        <span>Desarrollado bajo Modelo de Teoría de Colas M/M/c & Simulación de Eventos Discretos</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== SCRIPTS ==================== -->
+  <script src="js/vendor/katex/katex.min.js"></script>
+  <script src="js/vendor/katex/auto-render.min.js"></script>
+  <script src="js/modelo.js"></script>
+  <script src="js/graficas.js"></script>
+  <script src="js/animacion.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
