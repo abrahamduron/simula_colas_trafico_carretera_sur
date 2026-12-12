@@ -46,6 +46,7 @@ Equivale a `python3 -m http.server 8000 --directory simulador_trafico_mvp`. Para
 | `main` | Versión integrada (incluye todo lo siguiente). |
 | `mejoras_cantarero` | Mejoras al modelo: ciclo de retención `TRET`/`TPASO`, `NC` limitado a [1, 2], panel analítico en vivo. |
 | `Mejoras_finales_cantarero` | Pulido final: fórmulas con KaTeX, gráfica de cola con mensaje de ayuda, carril reversible siempre visible, ajustes de animación. |
+| `Mejoras_henry` | Reestructuracion plan de implementación, creación del readmen con datos técnicos y explicación detallada del entorno y desarrollo del simulador, asi como, el aspecto del modelo matematico. |
 
 ---
 
