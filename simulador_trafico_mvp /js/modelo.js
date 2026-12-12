@@ -234,7 +234,7 @@
       this.TSef = aplicarFactorSemaforico(this.p.TS * (1 - this.reduccionLLU), this.p.TV);
       this.TRET = this.estrategia.usaRetencion ? this.p.TRET : 0;
 
-      this.carriles = [0, 1, 2].map((i) => ({
+      this.carriles = [0, 1].map((i) => ({
         id: i, habilitado: i < this.NC, bloqueado: false, vehiculo: null,
       }));
       this.retenido = false;

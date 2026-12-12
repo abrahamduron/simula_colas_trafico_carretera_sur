@@ -62,6 +62,19 @@
       this.actualizarTablasAnaliticas();
       this.renderHistorial();
       this.iniciarLoopAnimacion();
+      this.renderMath(document.body);
+    },
+
+    /** Dibuja con KaTeX las fórmulas LaTeX \( ... \) y \[ ... \] dentro de un elemento. */
+    renderMath: function (el) {
+      if (!el || typeof renderMathInElement !== 'function') return;
+      renderMathInElement(el, {
+        delimiters: [
+          { left: '\\[', right: '\\]', display: true },
+          { left: '\\(', right: '\\)', display: false }
+        ],
+        throwOnError: false
+      });
     },
 
     cacheDom: function () {
@@ -413,8 +426,9 @@
 
       if (UT >= 1.0) {
         this.dom.alertEstabilidad.style.display = 'block';
-        const nota = conCiclo ? ' (considera el ciclo de retenciones: capacidad media × ' + factorCiclo.toFixed(2) + ')' : '';
-        this.dom.alertEstabilidad.innerHTML = `⚠️ <strong>Régimen inestable (UT = ${(UT * 100).toFixed(1)}% ≥ 100%):</strong> La tasa de llegada supera la capacidad de despacho${nota}. Se formará una cola continua creciente.`;
+        const nota = conCiclo ? ' (considera el ciclo de retenciones: capacidad media \\(\\times\\ ' + factorCiclo.toFixed(2) + '\\))' : '';
+        this.dom.alertEstabilidad.innerHTML = `⚠️ <strong>Régimen inestable (\\(\\mathit{UT} = ${(UT * 100).toFixed(1)}\\% \\geq 100\\%\\)):</strong> La tasa de llegada supera la capacidad de despacho${nota}. Se formará una cola continua creciente.`;
+        this.renderMath(this.dom.alertEstabilidad);
       } else {
         this.dom.alertEstabilidad.style.display = 'none';
       }
@@ -436,10 +450,11 @@
         return;
       }
       panel.innerHTML = titulo +
-        `<p>M/M/${p.NC} con TLL = ${p.TLL} veh/h y TS = ${Math.round(an.TS)} veh/h: ` +
-        `<strong>UT = ${(an.UT * 100).toFixed(1)} %</strong> · <strong>LC = ${an.LC.toFixed(2)} veh</strong> · ` +
-        `<strong>TE = ${an.TE_s.toFixed(2)} s</strong> · <strong>TR = ${an.TR_min.toFixed(2)} min</strong> ` +
-        '(valores de régimen permanente, sin retenciones, buses, pesados ni incidentes).</p>';
+        `<p>M/M/${p.NC} con \\(\\mathit{TLL} = ${p.TLL}\\ \\text{veh/h}\\) y \\(\\mathit{TS} = ${Math.round(an.TS)}\\ \\text{veh/h}\\):</p>` +
+        `<p style="margin:6px 0;">\\[\\mathit{UT} = ${(an.UT * 100).toFixed(1)}\\% \\qquad \\mathit{LC} = ${an.LC.toFixed(2)}\\ \\text{veh} \\qquad ` +
+        `\\mathit{TE} = ${an.TE_s.toFixed(2)}\\ \\text{s} \\qquad \\mathit{TR} = ${an.TR_min.toFixed(2)}\\ \\text{min}\\]</p>` +
+        '<p>(valores de régimen permanente, sin retenciones, buses, pesados ni incidentes).</p>';
+      this.renderMath(panel);
     },
 
     iniciarSimulacion: function () {
@@ -538,7 +553,10 @@
     },
 
     renderGraficaCola: function () {
-      if (!this.sim || !this.sim.serie.length) return;
+      const vacio = document.getElementById('chartColaVacio');
+      // Mientras la simulación no haya acumulado datos, se explica qué se verá y cuándo.
+      if (!this.sim || this.sim.serie.length < 3) { if (vacio) vacio.style.display = 'flex'; return; }
+      if (vacio) vacio.style.display = 'none';
       const serieCola = this.sim.serie.map(pt => [pt.t / 60, pt.cola]);
       const sombras = this.sim.ventanasRetencion.map(w => [
         w.ini / 60,
