@@ -16,7 +16,7 @@ Requiere solo `python3` (sirve archivos estáticos; no hay compilación).
 
 Equivale a `python3 -m http.server 8000 --directory simulador_trafico_mvp`. Para usar `file://` también funciona, pero se recomienda el servidor.
 
-> **Estado actual:** MVP 100 % en el navegador (HTML + CSS + JavaScript). La arquitectura final prevista (Next.js + FastAPI + SimPy + SQLite) está en `implementation_plan.md`; el motor JS actual es la referencia que ese backend deberá reproducir.
+> **Estado actual:** MVP 100 % en el navegador (HTML + CSS + JavaScript). La arquitectura final (Next.js + FastAPI + SimPy + SQLite) está en `implementation_plan.md`; el motor JS actual es la referencia que ese backend deberá reproducir.
 
 ---
 
